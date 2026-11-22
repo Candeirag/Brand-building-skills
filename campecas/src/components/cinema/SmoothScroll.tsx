@@ -1,25 +1,20 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap, MQ, ScrollTrigger } from "@/lib/gsap";
 
-type CinemaContextValue = {
-  /** true depois que o preloader termina (ou é pulado). O hero espera por isso. */
-  ready: boolean;
-  markReady: () => void;
-  /** Trava a rolagem (lightbox aberto). */
-  lockScroll: (locked: boolean) => void;
+type ScrollContextValue = {
   /** Rola até um ponto, suave quando o Lenis está ativo. */
   scrollTo: (target: number | string | HTMLElement) => void;
 };
 
-const CinemaContext = createContext<CinemaContextValue | null>(null);
+const ScrollContext = createContext<ScrollContextValue | null>(null);
 
-export function useCinema() {
-  const value = useContext(CinemaContext);
-  if (!value) throw new Error("useCinema precisa estar dentro de <SmoothScroll>");
+export function useSmoothScroll() {
+  const value = useContext(ScrollContext);
+  if (!value) throw new Error("useSmoothScroll precisa estar dentro de <SmoothScroll>");
   return value;
 }
 
@@ -28,12 +23,9 @@ export function useCinema() {
  * Com prefers-reduced-motion o Lenis nem é criado: a rolagem é a nativa.
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
-  const readyRef = useRef(false);
 
-  // As fontes mudam a altura dos textos: se ainda estiverem chegando,
-  // recalcula os gatilhos quando terminarem (o ScrollTrigger já faz isso no load).
+  // As fontes mudam a altura dos textos: se ainda estiverem chegando, recalcula os gatilhos.
   useEffect(() => {
     if (document.fonts.status === "loaded") return;
     let active = true;
@@ -48,10 +40,8 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (window.matchMedia(MQ.reduced).matches) return;
 
-    const lenis = new Lenis({ anchors: true, autoRaf: false, lerp: 0.1 });
+    const lenis = new Lenis({ anchors: { offset: -64 }, autoRaf: false, lerp: 0.1 });
     lenisRef.current = lenis;
-    if (!readyRef.current) lenis.stop(); // parado enquanto o preloader roda
-
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -64,22 +54,9 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const markReady = useCallback(() => {
-    readyRef.current = true;
-    lenisRef.current?.start();
-    setReady(true);
-  }, []);
-
-  const lockScroll = useCallback((locked: boolean) => {
-    document.documentElement.style.overflow = locked ? "hidden" : "";
-    if (!readyRef.current) return;
-    if (locked) lenisRef.current?.stop();
-    else lenisRef.current?.start();
-  }, []);
-
   const scrollTo = useCallback((target: number | string | HTMLElement) => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target);
+      lenisRef.current.scrollTo(target, { offset: typeof target === "number" ? 0 : -64 });
       return;
     }
     if (typeof target === "number") {
@@ -90,10 +67,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     element?.scrollIntoView();
   }, []);
 
-  const value = useMemo(
-    () => ({ ready, markReady, lockScroll, scrollTo }),
-    [ready, markReady, lockScroll, scrollTo],
-  );
+  const value = useMemo(() => ({ scrollTo }), [scrollTo]);
 
-  return <CinemaContext.Provider value={value}>{children}</CinemaContext.Provider>;
+  return <ScrollContext.Provider value={value}>{children}</ScrollContext.Provider>;
 }

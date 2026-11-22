@@ -1,8 +1,13 @@
 # Campeças – Peças e Serviços
 
-Site de uma página da Campeças, oficina de família no DF (lanternagem, pintura e mecânica). A proposta é cinematográfica: rolar a página deve parecer assistir a um trailer.
+Site de uma página da Campeças (DF): mecânica, lanternagem e pintura, e autopeças. Visual claro e prateado, com cenas em 3D que avançam conforme a rolagem.
 
-Feito com Next.js 16 (App Router), TypeScript, Tailwind CSS 4, GSAP (ScrollTrigger e SplitText) e Lenis.
+Feito com Next.js 16 (App Router), TypeScript, Tailwind CSS 4, three.js, GSAP (ScrollTrigger) e Lenis.
+
+## Estado atual (prévia)
+
+- **Pronto:** abertura + **mecânica**, com o carro subindo no elevador em 3D e as legendas presas às peças (óleo, freios, suspensão); contato; rodapé.
+- **A fazer:** as cenas 3D de **lanternagem e pintura** (a pistola pintando o carro) e de **autopeças** (a prateleira sendo abastecida). Hoje essas duas seções têm o texto e um quadro marcado como "Prévia".
 
 ## Rodar no computador
 
@@ -16,9 +21,7 @@ npm install
 npm run dev
 ```
 
-Abra `http://localhost:3000`. O site recarrega sozinho a cada alteração.
-
-Para conferir a versão final, igual à que vai para o ar:
+Abra `http://localhost:3000`. Para conferir a versão de produção:
 
 ```bash
 npm run build
@@ -32,56 +35,46 @@ npm run start
 
 | O que | Onde |
 | --- | --- |
-| Textos, telefones, endereço, horário, Instagram, números, depoimentos | `src/content/site.ts` |
-| Fotos e vídeo | `public/media/` (guia de filmagem em `public/media/MEDIA.md`) |
-| Cores, fontes e medidas | `src/app/globals.css` (bloco `@theme`) |
+| Textos, telefones, endereço, horário, Instagram | `src/content/site.ts` |
+| Cores, fonte e medidas | `src/app/globals.css` (bloco `@theme`) |
+| Cena 3D da mecânica | `src/components/three/` (`car.ts`, `lift.ts`, `garage.ts`, `materials.ts`) |
 | Título e descrição para o Google | `src/app/layout.tsx` |
 
-### Antes de publicar: placeholders a preencher
+### Placeholders a preencher antes de divulgar
 
-Tudo que aparece entre colchetes no site ainda é provisório. Em `src/content/site.ts`:
+Em `src/content/site.ts`:
 
-- [ ] `site.address`: hoje `[ENDEREÇO], DF`. Com o endereço real, o mapa do Google e o link "Abrir no Google Maps" aparecem sozinhos.
+- [ ] `site.address`: hoje `[ENDEREÇO], DF`. Com o endereço real, o mapa do Google aparece sozinho.
 - [ ] `site.hours`: hoje `[HORÁRIO]`.
 - [ ] `site.instagram`: hoje `[@PERFIL]`.
-- [ ] `numbers.items`: os valores marcados com `placeholder: true` são **de exemplo**. Troque pelo número real e mude para `placeholder: false` (a etiqueta "valor de exemplo" some).
-- [ ] `testimonials.items`: só a estrutura. Cole depoimentos reais, com autorização de quem escreveu.
-- [ ] `family.story`: a história da família.
-- [ ] `gallery.items`: legendas de cada trabalho.
-- [ ] Textos dos serviços (`chapters`) e do processo (`workflow`): confira se descrevem o que a oficina realmente faz.
-- [ ] Fotos e vídeo reais em `public/media/` (veja o `MEDIA.md`).
+- [ ] Textos dos serviços: confira se descrevem o que cada loja realmente faz.
 
-O WhatsApp já está preenchido com o celular do logo, (61) 99864-9037. Se um dia o número voltar a ser `[NÚMERO]`, os botões passam a levar para a seção de contato em vez de abrir um link quebrado.
+O WhatsApp já está preenchido com o celular do logo, (61) 99864-9037.
 
 ## Publicar na Vercel
 
-1. Crie uma conta em [vercel.com](https://vercel.com) e conecte o GitHub.
-2. **Add New → Project** e escolha este repositório.
-3. Em **Root Directory**, selecione `campecas` (o site fica nessa pasta, não na raiz do repositório). O resto a Vercel detecta sozinha (Next.js, `npm run build`).
-4. Clique em **Deploy**. Em um ou dois minutos o site está no ar em um endereço `*.vercel.app`.
-5. Para usar um domínio próprio: **Settings → Domains** no projeto. Depois, em **Settings → Environment Variables**, crie `NEXT_PUBLIC_SITE_URL` com o endereço final (por exemplo `https://www.seudominio.com.br`) e faça um novo deploy. É esse valor que vai para o Google (canonical, sitemap, Open Graph e dados estruturados). Sem a variável, o site usa o endereço de produção da Vercel.
+O projeto `campecas` já existe na Vercel, ligado a este repositório com **Root Directory** `campecas`.
 
-A partir daí, cada `git push` no branch de produção publica uma versão nova, e cada outro branch ganha um endereço de prévia.
-
-Depois de publicar, vale cadastrar o site no [Google Search Console](https://search.google.com/search-console), enviar `/sitemap.xml` e colocar o endereço do site no Perfil da Empresa no Google.
+- Domínio próprio: **Settings → Domains**. Depois crie a variável `NEXT_PUBLIC_SITE_URL` com o endereço final e faça um novo deploy (é o valor que vai para o Google).
+- O branch de produção do projeto é `main`. Enquanto o site estiver em outro branch, cada publicação precisa ser disparada manualmente.
 
 ## Como o site é montado
 
 ```
-src/app/                  layout (fontes, metadata), página, CSS global, robots e sitemap
+src/app/                  layout (fonte, metadata), página, CSS global, robots e sitemap
 src/content/site.ts       todo o conteúdo editável
-src/components/cinema/    rolagem suave, preloader, barras de letterbox, grão, timecode, cursor
-src/components/sections/  as cenas, na ordem em que aparecem
-src/components/ui/        logo, cabeçalho, botões de WhatsApp, lightbox
+src/components/three/     cena 3D: carro, elevador, luz, câmera guiada pela rolagem
+src/components/sections/  Oficina (abertura + mecânica), Servico, Contato, Rodape
+src/components/ui/        logo, cabeçalho, botões de WhatsApp
 src/lib/                  GSAP (registro único dos plugins), WhatsApp, JSON-LD, hooks
 ```
 
-Decisões de projeto que valem para qualquer alteração futura:
+Decisões que valem para qualquer alteração futura:
 
-- **Uma cor de destaque só**: o vermelho do logo, `#BF1A2C`. A paleta padrão do Tailwind foi zerada de propósito; só existem as cores do `@theme`.
-- **Duas fontes**: Anton (títulos) e Inter Tight (texto), via `next/font`.
-- **Animações só com `transform` e `opacity`**, sempre dentro de `useGSAP` (que limpa tudo ao desmontar). Os plugins são registrados uma vez, em `src/lib/gsap.ts`.
-- **Movimento reduzido**: com `prefers-reduced-motion`, não há preloader, rolagem suave, cenas fixadas nem vídeo em autoplay; o conteúdo aparece direto e o antes → depois vira botões.
-- **Cenas fixadas só onde cabem**: os capítulos de serviço e a linha do tempo horizontal ficam fixados em telas a partir de 1024 px de largura e 680 px de altura (variante `stage:` no CSS, `MQ.stage` no JS). Em telas menores as cenas ficam empilhadas.
-- **Placeholders honestos**: nada de foto de banco de imagens, depoimento inventado ou número inventado.
+- **Claro e prateado**, com uma cor de destaque só: o vermelho do logo, `#BF1A2C`. A paleta padrão do Tailwind foi zerada; só existem as cores do `@theme`.
+- **3D em estilo maquete**: materiais brancos e prata foscos, sem figuras humanas. Os modelos são feitos em código (sem arquivos externos), então o site continua leve.
+- **A cena só renderiza quando algo muda** (rolagem ou tamanho da tela), para poupar bateria no celular.
+- **Movimento reduzido** (`prefers-reduced-motion`): sem rolagem suave e sem palco fixado; a cena fica parada e o texto segue abaixo.
+- **Sem WebGL**, o texto continua inteiro; só a cena não aparece.
+- Não usar a palavra "grupo" no site.
 - Este projeto usa o Next.js 16: antes de mexer em APIs do framework, leia `AGENTS.md`.

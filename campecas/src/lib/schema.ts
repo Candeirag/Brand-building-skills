@@ -1,4 +1,4 @@
-import { chapters, isPlaceholder, site } from "@/content/site";
+import { isPlaceholder, services, site } from "@/content/site";
 import { hasWhatsApp } from "@/lib/whatsapp";
 import { siteUrl } from "@/lib/site-url";
 
@@ -23,7 +23,6 @@ export function autoRepairSchema() {
     name: site.fullName,
     alternateName: site.name,
     description: site.description,
-    slogan: site.tagline,
     url: siteUrl,
     image: `${siteUrl}/media/og.jpg`,
     logo: `${siteUrl}/logo.svg`,
@@ -49,9 +48,9 @@ export function autoRepairSchema() {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Serviços",
-      itemListElement: chapters.items.map((chapter) => ({
+      itemListElement: services.map((service) => ({
         "@type": "Offer",
-        itemOffered: { "@type": "Service", name: chapter.title, description: chapter.text },
+        itemOffered: { "@type": "Service", name: service.name, description: service.description },
       })),
     },
   };

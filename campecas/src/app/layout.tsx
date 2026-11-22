@@ -1,40 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter_Tight } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const anton = Anton({
-  weight: "400",
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-anton",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-inter-tight",
-  display: "swap",
-});
-
-const title = "Campeças – Lanternagem, Pintura e Mecânica no DF";
+const title = "Campeças – Mecânica, Lanternagem, Pintura e Autopeças no DF";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: title,
-    template: "%s · Campeças",
-  },
+  title: { default: title, template: "%s · Campeças" },
   description: site.description,
   applicationName: site.fullName,
   keywords: [
+    "oficina mecânica DF",
     "lanternagem DF",
     "pintura automotiva DF",
-    "funilaria e pintura Brasília",
-    "oficina mecânica DF",
-    "martelinho de ouro",
-    "polimento automotivo",
-    "peças automotivas DF",
+    "funilaria e pintura",
+    "autopeças DF",
+    "troca de óleo",
+    "revisão de carro",
     "Campeças",
   ],
   alternates: { canonical: "/" },
@@ -45,14 +36,7 @@ export const metadata: Metadata = {
     siteName: site.fullName,
     title,
     description: site.description,
-    images: [
-      {
-        url: "/media/og.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Campeças – Do amassado ao espelhado. Lanternagem, pintura e mecânica no DF.",
-      },
-    ],
+    images: [{ url: "/media/og.jpg", width: 1200, height: 630, alt: site.fullName }],
   },
   twitter: {
     card: "summary_large_image",
@@ -65,13 +49,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0c",
-  colorScheme: "dark",
+  themeColor: "#e8eaed",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${anton.variable} ${interTight.variable}`}>
+    <html lang="pt-BR" className={archivo.variable}>
       <body>{children}</body>
     </html>
   );
